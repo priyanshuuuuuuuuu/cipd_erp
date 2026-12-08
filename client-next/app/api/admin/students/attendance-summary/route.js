@@ -4,6 +4,7 @@ import { getSchemaDb, getRequestSchema } from '@/lib/db';
 import { students, users, courseEnrollments, courses, attendanceRecords, sessions } from '@/drizzle/schema';
 import { eq, and, inArray, desc } from 'drizzle-orm';
 import { withRole } from '@/lib/middleware';
+import { attendancePercent, MAX_SESSION_POINTS } from '@/lib/attendance-points';
 
 // GET /api/admin/students/attendance-summary?student_id=<uuid>&schema=july
 function makeCode(name = '') {
@@ -99,8 +100,7 @@ async function handler(req) {
 
     const resCourses = enrolledCourses.map(c => {
       const counts = countsByCourse[c.id] || { attended: 0, absent: 0, leave: 0, total: 0, points: 0 };
-      const maxPoints = counts.total * 5;
-      const pct = maxPoints > 0 ? Math.max(0, Math.round((counts.points / maxPoints) * 1000) / 10) : 0;
+      const pct = attendancePercent(counts.attended, counts.absent);
       return { course_code: makeCode(c.name), course_name: c.name, attended: counts.attended, absent: counts.absent, leave: counts.leave, total: counts.total, pct };
     }).sort((a, b) => a.course_name.localeCompare(b.course_name));
 
@@ -113,7 +113,7 @@ async function handler(req) {
       else if (r.status === 'leave') totalLeave++;
       else totalAbsent++;
     }
-    const overallPct = overallTotal > 0 ? Math.max(0, Math.round((overallPoints / (overallTotal * 5)) * 1000) / 10) : 0;
+    const overallPct = attendancePercent(totalAttended, totalAbsent);
     // Score breakdown: gross = net + deductions, negative = absent × 2
     const negativePoints = totalAbsent * 2;
     const grossPoints = Math.round((overallPoints + negativePoints) * 10) / 10;
@@ -170,7 +170,7 @@ async function handler(req) {
         points: Math.round(overallPoints * 10) / 10,       // net score
         grossPoints,                                         // earned before deductions
         negativePoints,                                      // absent × 2 deduction
-        maxPoints: overallTotal * 5,
+        maxPoints: overallTotal * MAX_SESSION_POINTS,
       },
       streak,
       courses: resCourses,

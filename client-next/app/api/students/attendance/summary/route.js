@@ -4,6 +4,7 @@ import { db } from '@/lib/db';
 import { courseEnrollments, courses, attendanceRecords, sessions as sessionsTable } from '@/drizzle/schema';
 import { eq, and, inArray } from 'drizzle-orm';
 import { withAuth } from '@/lib/middleware';
+import { attendancePercent } from '@/lib/attendance-points';
 
 function makeCode(name = '') {
   return name
@@ -90,11 +91,7 @@ async function handler(req) {
           total: 0,
           points: 0,
         };
-        const maxPoints = counts.total * 5;
-        const pct =
-          maxPoints > 0
-            ? Math.max(0, Math.round((counts.points / maxPoints) * 1000) / 10)
-            : 0;
+        const pct = attendancePercent(counts.attended, counts.absent);
         return {
           course_code: makeCode(c.name),
           course_name: c.name,
@@ -122,13 +119,7 @@ async function handler(req) {
       else totalAbsent++;
     }
 
-    const overallPct =
-      overallTotal > 0
-        ? Math.max(
-            0,
-            Math.round((overallPoints / (overallTotal * 5)) * 1000) / 10
-          )
-        : 0;
+    const overallPct = attendancePercent(totalAttended, totalAbsent);
 
     const byDate = {};
     for (const r of records) {
@@ -203,10 +194,7 @@ async function handler(req) {
     const weeklyData = Object.values(weeklyMap)
       .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
       .map((w, index) => {
-        const pct =
-          w.total > 0
-            ? Math.max(0, Math.round((w.points / (w.total * 5)) * 100))
-            : 0;
+        const pct = Math.round(attendancePercent(w.attended, w.absent));
         const md = new Date(w.weekStart);
         const ed = new Date(w.weekStart);
         ed.setDate(ed.getDate() + 6);

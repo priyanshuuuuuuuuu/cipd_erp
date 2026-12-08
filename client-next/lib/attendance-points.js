@@ -22,6 +22,17 @@ export const WIFI_TIERS = [
   [15, 2],
 ];
 export const QR_POINTS = { start: 5, end: 2 };
+export const MAX_SESSION_POINTS = QR_POINTS.start + QR_POINTS.end;
+
+/**
+ * Attendance percentage = classes attended / (attended + missed). Approved leave
+ * is left out. Points are not used: a class can earn more than any fixed
+ * per-class divisor, which pushed the figure above 100%.
+ */
+export function attendancePercent(attended, absent) {
+  const counted = attended + absent;
+  return counted > 0 ? Math.round((attended / counted) * 1000) / 10 : 0;
+}
 
 /**
  * @param {number} minutesAfterStart - minutes from session start (negative = early)

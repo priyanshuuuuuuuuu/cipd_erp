@@ -9,6 +9,7 @@ import {
   calculateWifiScore,
   calculateQrPoints,
   resolveAttendanceStatus,
+  attendancePercent,
 } from '../lib/attendance-points.js';
 
 let passed = 0;
@@ -95,6 +96,11 @@ assert(resolveAttendanceStatus({ points: 0, detected: true, finalizeAbsent: true
 assert(resolveAttendanceStatus({ points: 0, detected: true, isOngoing: true }) === 'partial', 'Ongoing + detected → partial');
 assert(resolveAttendanceStatus({ points: 0, detected: false, isOngoing: true }) === 'missing', 'Ongoing + not detected → missing');
 assert(resolveAttendanceStatus({ points: 5, isOngoing: true }) === 'present', 'Ongoing + QR points → present');
+
+console.log('\n=== Attendance percentage ===');
+assert(attendancePercent(22, 1) === 95.7, '22 attended, 1 missed → 95.7%');
+assert(attendancePercent(10, 0) === 100, 'All attended → 100%, never above');
+assert(attendancePercent(0, 0) === 0, 'Nothing counted (no classes or only leave) → 0%');
 
 console.log('\n' + '═'.repeat(50));
 console.log(`Results: ${passed} passed, ${failed} failed`);
