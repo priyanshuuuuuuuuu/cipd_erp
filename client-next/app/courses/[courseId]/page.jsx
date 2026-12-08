@@ -2,17 +2,15 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import '../../Dashboard.css';
-import {
-    LayoutGrid, Calendar, BookOpen, Users, MessageSquare, Settings,
-    LogOut, Search, Menu, ChevronLeft, ChevronRight, FileText, Link as LinkIcon,
+import { Search, Menu, ChevronRight, FileText, Link as LinkIcon,
     Download, Upload, Clock, CheckCircle, AlertCircle, XCircle, ArrowLeft,
-    Paperclip, X, User, MapPin, Send, Trophy
+    Paperclip, X, User, MapPin, Send
 } from 'lucide-react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '@/lib/api';
 import PostCard from '../../faculty/components/PostCard';
-import CohortSlot from '@/app/components/CohortSlot';
+import StudentSidebar from '@/app/components/StudentSidebar';
 
 const TABS = ['Stream', 'Materials', 'Assignments'];
 
@@ -37,8 +35,7 @@ export default function CourseDetailPage() {
     const searchParams = useSearchParams();
     const tabParam = searchParams.get('tab');
     
-    const { user, logout, authReady } = useAuth();
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const { user, authReady } = useAuth();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [activeTab, setActiveTab] = useState(TABS.includes(tabParam) ? tabParam : 'Stream');
 
@@ -62,7 +59,6 @@ export default function CourseDetailPage() {
     const fileInputRef = useRef(null);
 
     const navTo = (p) => router.push(p);
-    const displayName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student' : 'Student';
 
     const fetchData = useCallback(async () => {
         try {
@@ -142,34 +138,7 @@ export default function CourseDetailPage() {
     return (
         <div className="dashboard-container student-shell">
             <div className={`sidebar-overlay ${isMobileMenuOpen ? 'visible' : ''}`} onClick={() => setIsMobileMenuOpen(false)} />
-            <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${isMobileMenuOpen ? 'open' : ''}`}>
-                <div>
-                    <div className="user-profile" style={{ position: 'relative' }}>
-                        <div className="user-avatar" style={{ background: '#01A69C', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer' }} onClick={() => navTo('/profile')}>
-                            {user?.firstName?.[0]?.toUpperCase() || 'S'}
-                        </div>
-                        <div className="user-info"><h3>{displayName}</h3><p>{user?.email}</p></div>
-                        <div onClick={() => setIsCollapsed(!isCollapsed)} style={{ position: 'absolute', right: '-12px', top: '50%', transform: 'translateY(-50%)', background: '#1a1a1a', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid #333', color: '#888' }}>
-                            {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                        </div>
-                    </div>
-                    <CohortSlot collapsed={isCollapsed} />
-                    <nav className="nav-menu">
-                        <div onClick={() => navTo('/dashboard')} className="nav-item" style={{ cursor: 'pointer' }}><LayoutGrid size={18} /> <span>Home</span></div>
-                        <div onClick={() => navTo('/attendance')} className="nav-item" style={{ cursor: 'pointer' }}><Users size={18} /> <span>Attendance</span></div>
-                        <div onClick={() => navTo('/grades')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Grades</span></div>
-                        <div onClick={() => navTo('/teachers')} className="nav-item" style={{ cursor: 'pointer' }}><Users size={18} /> <span>Teachers</span></div>
-                        <div onClick={() => navTo('/feedback')} className="nav-item" style={{ cursor: 'pointer' }}><MessageSquare size={18} /> <span>Feedback</span></div>
-                        <div onClick={() => navTo('/leaderboard')} className="nav-item" style={{ cursor: 'pointer' }}><Trophy size={18} /> <span>Leaderboard</span></div>
-                        <div className="nav-item active"><BookOpen size={18} /> <span>Courses</span></div>
-                        <div onClick={() => navTo('/calendar')} className="nav-item" style={{ cursor: 'pointer' }}><Calendar size={18} /> <span>Calendar</span></div>
-                    </nav>
-                </div>
-                <div className="sidebar-footer">
-                    <div onClick={() => navTo('/settings')} className="nav-item" style={{ cursor: 'pointer' }}><Settings size={18} /> <span>Settings</span></div>
-                    <div className="nav-item" onClick={async () => { await logout(); navTo('/'); }} style={{ cursor: 'pointer' }}><LogOut size={18} /> <span>Log out</span></div>
-                </div>
-            </aside>
+            <StudentSidebar open={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
 
             <div className="main-content" style={{ flexDirection: 'column', overflowY: 'auto' }}>
                 {/* Header */}

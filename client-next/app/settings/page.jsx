@@ -3,16 +3,14 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import '../Dashboard.css';
 import './settings-mobile.css';
-import {
-    LayoutGrid, Calendar, BookOpen, Users, MessageSquare, Settings,
-    LogOut, Search, Menu, Wifi, Bell, User, Palette, Shield,
-    CheckCircle, AlertCircle, Eye, EyeOff, Save, RefreshCw, Trophy
+import { Search, Menu, Wifi, Bell, User, Palette, Shield,
+    CheckCircle, AlertCircle, Eye, EyeOff, Save, RefreshCw
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '@/lib/api';
 import { dispatchAppearanceUpdate } from '../contexts/AppearanceContext';
-import CohortSlot from '@/app/components/CohortSlot';
+import StudentSidebar from '@/app/components/StudentSidebar';
 
 const SETTING_SECTIONS = [
     { id: 'device', label: 'Device & Attendance', icon: Wifi },
@@ -301,31 +299,7 @@ export default function SettingsPage() {
     return (
         <div className="dashboard-container student-shell student-settings-page">
             <div className={`sidebar-overlay ${isMobileMenuOpen ? 'visible' : ''}`} onClick={() => setIsMobileMenuOpen(false)} />
-            <aside className={`sidebar ${isMobileMenuOpen ? 'open' : ''}`}>
-                <div>
-                    <div className="user-profile">
-                        <div className="user-avatar" style={{ background: '#01A69C', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer' }} onClick={() => navTo('/profile')}>
-                            {user?.firstName?.[0]?.toUpperCase() || 'S'}
-                        </div>
-                        <div className="user-info"><h3>{displayName}</h3><p>{user?.email}</p></div>
-                    </div>
-                    <CohortSlot />
-                    <nav className="nav-menu">
-                        <div onClick={() => navTo('/dashboard')} className="nav-item" style={{ cursor: 'pointer' }}><LayoutGrid size={18} /> <span>Home</span></div>
-                        <div onClick={() => navTo('/attendance')} className="nav-item" style={{ cursor: 'pointer' }}><Users size={18} /> <span>Attendance</span></div>
-                        <div onClick={() => navTo('/grades')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Grades</span></div>
-                        <div onClick={() => navTo('/teachers')} className="nav-item" style={{ cursor: 'pointer' }}><Users size={18} /> <span>Teachers</span></div>
-                        <div onClick={() => navTo('/feedback')} className="nav-item" style={{ cursor: 'pointer' }}><MessageSquare size={18} /> <span>Feedback</span></div>
-                        <div onClick={() => navTo('/leaderboard')} className="nav-item" style={{ cursor: 'pointer' }}><Trophy size={18} /> <span>Leaderboard</span></div>
-                        <div onClick={() => navTo('/courses')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Courses</span></div>
-                        <div onClick={() => navTo('/calendar')} className="nav-item" style={{ cursor: 'pointer' }}><Calendar size={18} /> <span>Calendar</span></div>
-                    </nav>
-                </div>
-                <div className="sidebar-footer">
-                    <div className="nav-item active"><Settings size={18} /> <span>Settings</span></div>
-                    <div className="nav-item" onClick={async () => { await logout(); navTo('/'); }} style={{ cursor: 'pointer' }}><LogOut size={18} /> <span>Log out</span></div>
-                </div>
-            </aside>
+            <StudentSidebar open={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
 
             <div className="main-content" style={{ flexDirection: 'column', overflowY: 'auto' }}>
                 <header className="dashboard-header" style={{ padding: '1rem 2rem', borderBottom: '1px solid #f0f0f0' }}>

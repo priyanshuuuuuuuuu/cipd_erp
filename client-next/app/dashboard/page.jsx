@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import '../Dashboard.css';
-import {
-    LayoutGrid, Calendar, BookOpen, Users, MessageSquare, Settings, LogOut, Search,
-    ChevronDown, Clock, FileText, AlertCircle, CheckCircle, XCircle, Menu, ChevronLeft,
-    ChevronRight, Wifi, X, Fingerprint, ExternalLink, RefreshCw, Trophy, QrCode
+import { Search,
+    ChevronDown, Clock, FileText, CheckCircle, XCircle, Menu, ChevronLeft,
+    ChevronRight, Wifi, X, Fingerprint, ExternalLink, RefreshCw, QrCode
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -13,16 +12,15 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Cell, 
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '@/lib/api';
 import NotificationBell from '../components/NotificationBell';
-import CohortSlot from '@/app/components/CohortSlot';
 import AttendanceQrScanner from '../components/AttendanceQrScanner';
 import StudentInstallPrompt from '../components/StudentInstallPrompt';
+import StudentSidebar from '@/app/components/StudentSidebar';
 
 const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const StudentDashboard = () => {
     const router = useRouter();
-    const { user, logout, authReady } = useAuth();
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const { user, authReady } = useAuth();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [showProfile, setShowProfile] = useState(false);
     const [showAttendanceScanner, setShowAttendanceScanner] = useState(false);
@@ -198,35 +196,7 @@ const StudentDashboard = () => {
             {showAttendanceScanner && <AttendanceQrScanner onClose={() => { setShowAttendanceScanner(false); fetchAll(); }} />}
             <div className={`sidebar-overlay ${isMobileMenuOpen ? 'visible' : ''}`} onClick={() => setIsMobileMenuOpen(false)} />
 
-            <aside className={`sidebar ${isMobileMenuOpen ? 'open' : ''}`}>
-                <div>
-                    <div className="user-profile" style={{ position: 'relative' }}>
-                        <div className="user-avatar" onClick={() => setShowProfile(true)} style={{ cursor: 'pointer' }}>
-                            <img src="/studentPic.png" alt="Student" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
-                        </div>
-                        <div className="user-info">
-                            <h3>{displayName}</h3>
-                            <p>{user?.email}</p>
-                        </div>
-                    </div>
-                    <CohortSlot collapsed={isCollapsed} />
-                    <nav className="nav-menu">
-                        <div className="nav-item active"><LayoutGrid size={18} /> <span>Home</span></div>
-                        <Link href="/attendance" className="nav-item"><Users size={18} /> <span>Attendance</span></Link>
-                        <div onClick={() => router.push('/grades')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Grades</span></div>
-                        <div className="nav-item" onClick={() => router.push('/teachers')} style={{ cursor: 'pointer' }}><Users size={18} /> <span>Teachers</span></div>
-                        <div onClick={() => router.push('/feedback')} className="nav-item" style={{ cursor: 'pointer' }}><MessageSquare size={18} /> <span>Feedback</span></div>
-                        <div onClick={() => router.push('/leaderboard')} className="nav-item" style={{ cursor: 'pointer' }}><Trophy size={18} /> <span>Leaderboard</span></div>
-                        <div onClick={() => router.push('/courses')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Courses</span></div>
-                        <Link href="/calendar" className="nav-item"><Calendar size={18} /> <span>Calendar</span></Link>
-                        <Link href="/notifications" className="nav-item"><AlertCircle size={18} /> <span>Reminders & notifications</span></Link>
-                    </nav>
-                </div>
-                <div className="sidebar-footer">
-                    <div onClick={() => router.push('/settings')} className="nav-item" style={{ cursor: 'pointer' }}><Settings size={18} /> <span>Settings</span></div>
-                    <div className="nav-item" onClick={async () => { await logout(); router.push('/'); }} style={{ cursor: 'pointer' }}><LogOut size={18} /> <span>Log out</span></div>
-                </div>
-            </aside>
+            <StudentSidebar open={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} onAvatarClick={() => setShowProfile(true)} />
 
             <div className="main-content">
                 {/* Centre Panel */}
@@ -301,7 +271,7 @@ const StudentDashboard = () => {
                                         });
                                         return (
                                             <div key={day} className="cal-col" style={{ borderLeft: idx > 0 ? '1px solid #f9f9f9' : 'none', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                {dayS.slice(0, 2).map((s, si) => {
+                                                {dayS.map((s, si) => {
                                                     const colors = ['blue', 'teal', 'purple', 'green'];
                                                     return (
                                                         <div key={s.id} className={`cal-event ${colors[si % colors.length]}`}>

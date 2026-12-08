@@ -2,25 +2,19 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import '../Dashboard.css';
-import {
-    LayoutGrid, Calendar, BookOpen, Users, MessageSquare, Settings,
-    LogOut, Bell, Search, ChevronLeft, ChevronRight, Menu, Mail, Phone, MoreHorizontal, Trophy
+import { MessageSquare, Bell, Search, Menu, Mail, Phone, MoreHorizontal
 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '@/lib/api';
-import CohortSlot from '@/app/components/CohortSlot';
+import StudentSidebar from '@/app/components/StudentSidebar';
 
 export default function TeachersPage() {
-    const router = useRouter();
-    const { user, logout, authReady } = useAuth();
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const { user, authReady } = useAuth();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [activeFilter, setActiveFilter] = useState('All Teachers');
     const [teachers, setTeachers] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const displayName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student' : 'Student';
 
     const fetchData = useCallback(async () => {
         try {
@@ -38,38 +32,12 @@ export default function TeachersPage() {
     const filters = ['All Teachers', ...new Set(teachers.map(t => t.department).filter(Boolean))];
     const filtered = activeFilter === 'All Teachers' ? teachers : teachers.filter(t => t.department === activeFilter);
 
-    const navTo = (p) => router.push(p);
 
     return (
         <div className="dashboard-container student-shell">
             <div className={`sidebar-overlay ${isMobileMenuOpen ? 'visible' : ''}`} onClick={() => setIsMobileMenuOpen(false)} />
 
-            <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${isMobileMenuOpen ? 'open' : ''}`}>
-                <div>
-                    <div className="user-profile" style={{ position: 'relative' }}>
-                        <div className="user-avatar"><img src="/studentPic.png" alt="Student" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /></div>
-                        <div className="user-info"><h3>{displayName}</h3><p>{user?.email}</p></div>
-                        <div onClick={() => setIsCollapsed(!isCollapsed)} style={{ position: 'absolute', right: '-12px', top: '50%', transform: 'translateY(-50%)', background: '#1a1a1a', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid #333', color: '#888' }}>
-                            {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                        </div>
-                    </div>
-                    <CohortSlot collapsed={isCollapsed} />
-                    <nav className="nav-menu">
-                        <div onClick={() => navTo('/dashboard')} className="nav-item" style={{ cursor: 'pointer' }}><LayoutGrid size={18} /> <span>Home</span></div>
-                        <div onClick={() => navTo('/attendance')} className="nav-item" style={{ cursor: 'pointer' }}><Users size={18} /> <span>Attendance</span></div>
-                        <div onClick={() => navTo('/grades')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Grades</span></div>
-                        <div className="nav-item active" style={{ cursor: 'pointer' }}><Users size={18} /> <span>Teachers</span></div>
-                        <div onClick={() => navTo('/feedback')} className="nav-item" style={{ cursor: 'pointer' }}><MessageSquare size={18} /> <span>Feedback</span></div>
-                        <div onClick={() => navTo('/leaderboard')} className="nav-item" style={{ cursor: 'pointer' }}><Trophy size={18} /> <span>Leaderboard</span></div>
-                        <div onClick={() => navTo('/courses')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Courses</span></div>
-                        <div onClick={() => navTo('/calendar')} className="nav-item" style={{ cursor: 'pointer' }}><Calendar size={18} /> <span>Calendar</span></div>
-                    </nav>
-                </div>
-                <div className="sidebar-footer">
-                    <div onClick={() => navTo('/settings')} className="nav-item" style={{ cursor: 'pointer' }}><Settings size={18} /> <span>Settings</span></div>
-                    <div className="nav-item" onClick={async () => { await logout(); navTo('/'); }} style={{ cursor: 'pointer' }}><LogOut size={18} /> <span>Log out</span></div>
-                </div>
-            </aside>
+            <StudentSidebar open={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
 
             <div className="main-content" style={{ flexDirection: 'column', overflowY: 'auto' }}>
                 <header className="dashboard-header" style={{ padding: '1rem 2rem', borderBottom: '1px solid #f0f0f0' }}>

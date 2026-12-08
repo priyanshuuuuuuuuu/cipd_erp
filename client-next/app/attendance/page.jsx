@@ -3,17 +3,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import '../Dashboard.css';
 import './attendance.css';
-import {
-    LayoutGrid, Calendar, BookOpen, Users, MessageSquare, Settings,
-    LogOut, Bell, Search, Menu, ChevronLeft, ChevronRight,
-    CheckCircle, XCircle, Clock, AlertCircle, Filter, Flame, Wifi, WifiOff, TrendingUp, Trophy
+import { Calendar, BookOpen, Bell, Search, Menu, ChevronLeft, ChevronRight,
+    CheckCircle, XCircle, Clock, AlertCircle, Filter, Flame, Wifi, WifiOff, TrendingUp
 } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { useAuth } from '../contexts/AuthContext';
 import { api } from '@/lib/api';
-import CohortSlot from '@/app/components/CohortSlot';
+import StudentSidebar from '@/app/components/StudentSidebar';
 
 const Donut = ({ pct, size = 120, stroke = 10, color = '#01A69C', bg = '#f0f0f0' }) => {
     const r = (size - stroke) / 2;
@@ -43,9 +39,7 @@ const MiniDonut = ({ pct, size = 44, stroke = 5, color }) => {
 };
 
 export default function AttendancePage() {
-    const router = useRouter();
-    const { user, logout, authReady } = useAuth();
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const { user, authReady } = useAuth();
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [selectedCourse, setSelectedCourse] = useState('all');
     const [currentCalendarMonth, setCurrentCalendarMonth] = useState(null);
@@ -71,7 +65,6 @@ export default function AttendancePage() {
     const [selectedLeaveSessions, setSelectedLeaveSessions] = useState([]);
     const [loadingLeaveSessions, setLoadingLeaveSessions] = useState(false);
 
-    const displayName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Student' : 'Student';
 
     const fetchData = useCallback(async () => {
         try {
@@ -244,32 +237,7 @@ export default function AttendancePage() {
     };
 
     const Sidebar = () => (
-        <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${isMobileMenuOpen ? 'open' : ''}`}>
-            <div>
-                <div className="user-profile" style={{ position: 'relative' }}>
-                    <div className="user-avatar"><img src="/studentPic.png" alt="Student" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} /></div>
-                    <div className="user-info"><h3>{displayName}</h3><p>{user?.email}</p></div>
-                    <div onClick={() => setIsCollapsed(!isCollapsed)} style={{ position: 'absolute', right: '-12px', top: '50%', transform: 'translateY(-50%)', background: '#1a1a1a', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid #333', color: '#888' }}>
-                        {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-                    </div>
-                </div>
-                <CohortSlot collapsed={isCollapsed} />
-                <nav className="nav-menu">
-                    <div onClick={() => router.push('/dashboard')} className="nav-item" style={{ cursor: 'pointer' }}><LayoutGrid size={18} /> <span>Home</span></div>
-                    <Link href="/attendance" className="nav-item active" onClick={() => setIsMobileMenuOpen(false)}><Users size={18} /> <span>Attendance</span></Link>
-                    <div onClick={() => router.push('/grades')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Grades</span></div>
-                    <div onClick={() => router.push('/teachers')} className="nav-item" style={{ cursor: 'pointer' }}><Users size={18} /> <span>Teachers</span></div>
-                    <div onClick={() => router.push('/feedback')} className="nav-item" style={{ cursor: 'pointer' }}><MessageSquare size={18} /> <span>Feedback</span></div>
-                    <div onClick={() => router.push('/leaderboard')} className="nav-item" style={{ cursor: 'pointer' }}><Trophy size={18} /> <span>Leaderboard</span></div>
-                    <div onClick={() => router.push('/courses')} className="nav-item" style={{ cursor: 'pointer' }}><BookOpen size={18} /> <span>Courses</span></div>
-                    <div onClick={() => router.push('/calendar')} className="nav-item" style={{ cursor: 'pointer' }}><Calendar size={18} /> <span>Calendar</span></div>
-                </nav>
-            </div>
-            <div className="sidebar-footer">
-                <div onClick={() => router.push('/settings')} className="nav-item" style={{ cursor: 'pointer' }}><Settings size={18} /> <span>Settings</span></div>
-                <div className="nav-item" onClick={async () => { await logout(); router.push('/'); }} style={{ cursor: 'pointer' }}><LogOut size={18} /> <span>Log out</span></div>
-            </div>
-        </aside>
+        <StudentSidebar open={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
     );
 
     return (
