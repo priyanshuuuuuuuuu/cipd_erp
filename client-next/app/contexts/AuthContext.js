@@ -58,6 +58,29 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
+  // The saved user is a snapshot from sign-in. Re-read name and email so edits made elsewhere
+  // (e.g. an admin renaming a faculty member) show up without signing out.
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const fresh = data?.user;
+        if (cancelled || !fresh) return;
+        setUser((prev) => {
+          if (!prev || prev.role !== fresh.role) return prev;
+          if (prev.firstName === fresh.first_name && prev.lastName === fresh.last_name && prev.email === fresh.email) return prev;
+          const next = { ...prev, firstName: fresh.first_name, lastName: fresh.last_name, email: fresh.email };
+          const key = localStorage.getItem(`${next.role}_token`) === token ? `${next.role}_user` : 'user';
+          localStorage.setItem(key, JSON.stringify(next));
+          return next;
+        });
+      })
+      .catch(() => {}); // offline or server error: keep the saved copy
+    return () => { cancelled = true; };
+  }, [token]);
+
   const login = async (identifier, password) => {
     const res = await fetch('/api/auth/login', {
       method: 'POST',

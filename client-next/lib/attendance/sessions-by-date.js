@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { sessions, courses, venues, students, users } from '@/drizzle/schema';
+import { sessions, courses, venues, students, users, courseEnrollments, attendanceRecords } from '@/drizzle/schema';
 import { loadSessionFaculty, sessionHasFaculty, facultyNamesJoined } from '@/lib/session-faculty';
-import { eq, and, asc, isNotNull } from 'drizzle-orm';
+import { eq, and, asc, isNotNull, inArray, sql } from 'drizzle-orm';
 import { getSnapshotsBetween, wifiErrorResponse } from '@/lib/wifi-snapshots';
 import { getISTDateString, getISTTimeString } from '@/lib/ist-date';
 
@@ -45,6 +45,18 @@ export async function sessionsByDateHandler(req) {
       .orderBy(asc(sessions.startTime));
 
     const facultyBySession = await loadSessionFaculty((sessionList || []).map(s => s.id));
+
+    // Enrolled students recorded as present or partial (Wi-Fi, QR or admin), as listed per session.
+    const sessionIds = (sessionList || []).map(s => s.id);
+    const attendedRows = sessionIds.length ? await db
+      .select({ sessionId: attendanceRecords.sessionId, count: sql`count(distinct ${attendanceRecords.studentId})::int` })
+      .from(attendanceRecords)
+      .innerJoin(sessions, eq(sessions.id, attendanceRecords.sessionId))
+      .innerJoin(courseEnrollments, and(eq(courseEnrollments.courseId, sessions.courseId), eq(courseEnrollments.studentId, attendanceRecords.studentId)))
+      .innerJoin(users, and(eq(users.id, attendanceRecords.studentId), eq(users.isActive, true)))
+      .where(and(inArray(attendanceRecords.sessionId, sessionIds), inArray(attendanceRecords.status, ['present', 'partial'])))
+      .groupBy(attendanceRecords.sessionId) : [];
+    const attendedBySession = new Map(attendedRows.map(r => [r.sessionId, r.count]));
 
     // Fetch all students with MAC addresses (for matching)
     const allStudents = await db
@@ -128,6 +140,7 @@ export async function sessionsByDateHandler(req) {
         venueName: session.venues?.name || '',
         venueBuilding: session.venues?.building || '',
         detectedStudents: seenStudentMacs.size,
+        attendedStudents: attendedBySession.get(session.id) || 0,
         snapshotCount: (snapshots || []).length,
       };
     }));

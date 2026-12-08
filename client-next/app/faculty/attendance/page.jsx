@@ -66,6 +66,8 @@ export default function FacultyAttendancePage() {
       {sessions.map((s) => {
         const d = detail[s.id];
         const open = openId === s.id;
+        // Once the list is loaded, count from it so the header always agrees with the table.
+        const attended = d?.data ? d.data.summary.present + d.data.summary.partial : s.attendedStudents;
         return (
           <div key={s.id} className="fp-card">
             <div onClick={() => toggle(s.id)} style={{ padding: '16px 1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', gap: 12, flexWrap: 'wrap' }}>
@@ -78,7 +80,7 @@ export default function FacultyAttendancePage() {
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <span className="fp-pill fp-pill-blue" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Users size={14} />{s.detectedStudents} attended</span>
+                <span className="fp-pill fp-pill-blue" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Users size={14} />{attended} attended</span>
                 {open ? <ChevronUp size={18} color="#94a3b8" /> : <ChevronDown size={18} color="#94a3b8" />}
               </div>
             </div>
